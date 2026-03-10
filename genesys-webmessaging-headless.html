@@ -1,0 +1,1201 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Genesys WebMessaging</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js"
+      integrity="sha384-7+zCNj/IqJ95wo16oMtfsKbZ9ccEh31eOz1HGyDuCQ6wgnyJNSYdrPa03rtR1zdB"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"
+      integrity="sha384-QJHtvGhmr9XOIpI6YVutG+2QOK9T+ZnN4kzFN1RtK3zEFEIsxhlmWl5/YESvpZ13"
+      crossorigin="anonymous"
+    ></script>
+
+    <style>
+      :root {
+        --app-bg: #0b1226;
+        --surface: #0f1b33;
+        --surface-soft: rgba(15, 27, 51, 0.7);
+        --accent: #f6c453;
+        --accent-strong: #d9a11d;
+        --text-primary: #f8fafc;
+        --text-muted: #b3bfd7;
+        --border-soft: rgba(179, 191, 215, 0.22);
+        --font-base:
+          "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --font-size-base: 15px;
+        --font-size-sm: 13px;
+        --font-size-lg: 18px;
+        --letter-tight: 0.01em;
+        --letter-wide: 0.04em;
+      }
+
+      body {
+        min-height: 100vh;
+        background: radial-gradient(
+          circle at top,
+          #1f2a4d 0%,
+          #0f1b33 45%,
+          #0b1226 100%
+        );
+        color: var(--text-primary);
+        padding-bottom: 0;
+        font-family: var(--font-base);
+        font-size: var(--font-size-base);
+        line-height: 1.6;
+        letter-spacing: var(--letter-tight);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-weight: 600;
+        letter-spacing: var(--letter-tight);
+      }
+
+      .app-shell {
+        max-width: 980px;
+      }
+
+      .chat-layout {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .panel-base {
+        background: var(--surface-soft);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border-soft);
+        border-radius: 24px;
+        padding: 1.75rem 2.25rem;
+        box-shadow: 0 25px 50px rgba(15, 23, 42, 0.35);
+      }
+
+      .app-header {
+        padding: 1.75rem 2.25rem;
+      }
+
+      .app-title {
+        font-weight: 700;
+        letter-spacing: var(--letter-wide);
+        font-size: 1.75rem;
+      }
+
+      .app-subtitle {
+        color: var(--text-muted);
+        font-size: var(--font-size-sm);
+        letter-spacing: var(--letter-tight);
+      }
+
+      .chat-card {
+        background: var(--surface);
+        border-radius: 24px;
+        border: 1px solid var(--border-soft);
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.4);
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+
+      #list-group {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(179, 191, 215, 0.6) transparent;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      #list-group .list-group-item {
+        background-color: transparent;
+        border: none;
+        border-radius: 16px;
+        width: fit-content;
+        max-width: 78%;
+      }
+
+      .list-group-item + .list-group-item {
+        margin-top: 0;
+      }
+
+      .message-outbound {
+        align-self: flex-end;
+        background: rgba(246, 196, 83, 0.12);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        text-align: right;
+        border-bottom-right-radius: 0;
+      }
+
+      .message-inbound {
+        align-self: flex-start;
+        background: var(--accent);
+        border: 1px solid var(--accent-strong);
+        color: #1b1b1b;
+        border-top-left-radius: 0;
+      }
+
+      .action-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .message-composer {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .composer-field {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1.1rem;
+        background: rgba(10, 16, 30, 0.85);
+        border: 1px solid rgba(179, 191, 215, 0.25);
+        border-radius: 20px;
+        box-shadow:
+          inset 0 0 0 1px rgba(179, 191, 215, 0.08),
+          0 18px 40px rgba(15, 23, 42, 0.35);
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .composer-field:focus-within {
+        border-color: rgba(246, 196, 83, 0.4);
+        box-shadow:
+          inset 0 0 0 1px rgba(246, 196, 83, 0.08),
+          0 16px 32px rgba(15, 23, 42, 0.45);
+      }
+
+      .composer-input {
+        flex: 1;
+        background: transparent;
+        color: var(--text-primary);
+        border: none;
+        resize: none;
+        font-size: var(--font-size-base);
+        line-height: 1.4;
+        overflow-y: hidden;
+      }
+
+      .composer-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .composer-input:focus::placeholder {
+        color: transparent;
+      }
+
+      .composer-input:focus {
+        box-shadow: none;
+        outline: none;
+        background: transparent;
+        color: var(--text-primary);
+      }
+
+      .composer-input:active {
+        background: transparent;
+      }
+
+      .composer-hint {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+        text-align: right;
+        letter-spacing: var(--letter-tight);
+      }
+
+      .composer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .composer-actions .btn {
+        border-radius: 999px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 600;
+        letter-spacing: var(--letter-tight);
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.5rem;
+        background: rgba(10, 16, 30, 0.75);
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 18px 40px rgba(8, 12, 24, 0.4);
+      }
+
+      .top-actions .action-btn {
+        border-radius: 999px;
+        padding: 0.6rem 1.4rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .top-actions .action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(246, 196, 83, 0.2);
+      }
+
+      .modal-content {
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .modal-header {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .modal-footer {
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .modal.fade .modal-dialog {
+        transform: translateY(12px) scale(0.98);
+        transition:
+          transform 0.25s ease,
+          opacity 0.25s ease;
+      }
+
+      .modal.show .modal-dialog {
+        transform: translateY(0) scale(1);
+      }
+
+      .participant-modal {
+        background: linear-gradient(
+          140deg,
+          rgba(15, 23, 42, 0.96),
+          rgba(2, 6, 23, 0.98)
+        );
+        color: var(--text-primary);
+        border: 1px solid rgba(246, 196, 83, 0.35);
+        outline: 1px solid rgba(246, 196, 83, 0.15);
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.45);
+      }
+
+      .participant-modal .modal-header {
+        background: rgba(15, 23, 42, 0.65);
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+      }
+
+      .participant-modal .btn-close {
+        filter: invert(83%) sepia(52%) saturate(406%) hue-rotate(356deg)
+          brightness(102%) contrast(95%);
+        opacity: 0.9;
+        transition:
+          transform 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      .participant-modal .btn-close:hover {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+
+      .participant-modal .modal-body {
+        padding: 1.5rem 2rem;
+      }
+
+      .participant-modal .form-group {
+        margin-bottom: 1rem;
+      }
+
+      .participant-modal .form-group label {
+        color: var(--accent);
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+        margin-bottom: 0.35rem;
+      }
+
+      .security-toggle {
+        display: inline-flex;
+        width: 100%;
+        border-radius: 12px;
+        background: rgba(10, 16, 30, 0.65);
+        border: 1px solid rgba(246, 196, 83, 0.35);
+        overflow: hidden;
+      }
+
+      .security-toggle .btn {
+        border-radius: 0;
+        border: none;
+        flex: 1;
+        padding: 0.45rem 1.1rem;
+        font-weight: 600;
+        color: var(--accent);
+        background: transparent;
+      }
+
+      .security-toggle .btn + .btn {
+        border-left: 1px solid rgba(246, 196, 83, 0.2);
+      }
+
+      .security-toggle .btn:first-child {
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+      }
+
+      .security-toggle .btn:last-child {
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+      }
+
+      .security-toggle .btn.active {
+        background: var(--accent);
+        color: #1b1b1b;
+      }
+
+      .security-toggle .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .participant-modal .form-control {
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(246, 196, 83, 0.25);
+        color: var(--text-primary);
+        border-radius: 12px;
+        padding: 0.55rem 0.85rem;
+      }
+
+      .participant-modal select.form-control {
+        appearance: none;
+        background-color: rgba(15, 23, 42, 0.65);
+        background-image:
+          linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+          linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+        background-position: calc(100% - 18px) calc(50% - 3px),
+          calc(100% - 12px) calc(50% - 3px);
+        background-size: 6px 6px, 6px 6px;
+        background-repeat: no-repeat;
+        padding-right: 2.2rem;
+        font-family: var(--font-base), "Segoe UI Emoji", "Apple Color Emoji",
+          "Noto Color Emoji";
+      }
+
+      .participant-modal select.form-control option {
+        background: rgba(15, 23, 42, 0.95);
+        color: var(--text-primary);
+        font-family: var(--font-base), "Segoe UI Emoji", "Apple Color Emoji",
+          "Noto Color Emoji";
+      }
+
+      .language-dropdown {
+        position: relative;
+      }
+
+      .language-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(246, 196, 83, 0.25);
+        color: var(--text-primary);
+        border-radius: 12px;
+        padding: 0.55rem 0.85rem;
+        font-weight: 600;
+      }
+
+      .language-trigger .language-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .language-trigger .caret {
+        color: var(--accent);
+      }
+
+      .language-menu {
+        position: absolute;
+        top: calc(100% + 0.4rem);
+        left: 0;
+        width: 100%;
+        background: rgba(15, 23, 42, 0.98);
+        border: 1px solid rgba(246, 196, 83, 0.25);
+        border-radius: 12px;
+        padding: 0.35rem;
+        display: none;
+        z-index: 1050;
+        box-shadow: 0 18px 40px rgba(8, 12, 24, 0.55);
+      }
+
+      .language-dropdown.open .language-menu {
+        display: block;
+      }
+
+      .language-option {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.45rem 0.75rem;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        border-radius: 10px;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .language-option:hover,
+      .language-option:focus {
+        background: rgba(246, 196, 83, 0.15);
+        color: var(--accent);
+      }
+
+      .language-flag {
+        width: 18px;
+        height: 12px;
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+        object-fit: cover;
+      }
+
+      .participant-modal .form-control:focus {
+        border-color: rgba(246, 196, 83, 0.6);
+        box-shadow: 0 0 0 0.2rem rgba(246, 196, 83, 0.15);
+      }
+
+      .participant-modal .form-control:-webkit-autofill,
+      .participant-modal .form-control:-webkit-autofill:hover,
+      .participant-modal .form-control:-webkit-autofill:focus,
+      .participant-modal .form-control:-webkit-autofill:active {
+        -webkit-text-fill-color: var(--text-primary);
+        box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.65) inset;
+        border: 1px solid rgba(246, 196, 83, 0.25);
+        transition: background-color 9999s ease-in-out 0s;
+      }
+
+      .btn-info,
+      .btn-success {
+        background: var(--accent) !important;
+        border-color: var(--accent-strong) !important;
+        color: #1b1b1b !important;
+      }
+
+      .btn-info:hover,
+      .btn-success:hover {
+        background: var(--accent-strong) !important;
+        border-color: var(--accent-strong) !important;
+      }
+
+      .btn-outline-danger,
+      .btn-danger {
+        border-color: var(--accent) !important;
+        color: var(--accent) !important;
+      }
+
+      .btn-danger {
+        background: rgba(246, 196, 83, 0.2) !important;
+      }
+
+      .btn-outline-danger:hover,
+      .btn-danger:hover {
+        background: var(--accent) !important;
+        color: #1b1b1b !important;
+      }
+
+      .bg-info,
+      .bg-success-subtle {
+        background-color: rgba(246, 196, 83, 0.2) !important;
+        color: var(--accent) !important;
+      }
+
+      .text-success {
+        color: var(--accent) !important;
+      }
+
+      .border-success {
+        border-color: rgba(246, 196, 83, 0.45) !important;
+      }
+
+      .participant-modal .modal-footer {
+        background: rgba(15, 23, 42, 0.6);
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container app-shell pt-4 pb-3 chat-layout">
+      <header class="app-header panel-base">
+        <div
+          class="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3"
+        >
+          <div>
+            <h1 class="app-title mb-2">Web Messaging Tester</h1>
+            <p class="app-subtitle mb-0">Chat testing environment</p>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="top-actions">
+              <button
+                type="button"
+                class="btn btn-info action-btn"
+                data-bs-toggle="modal"
+                id="setData"
+                data-bs-target="#setDataModal"
+              >
+                <i class="bi bi-sliders"></i>Set Data
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger action-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#clearChatModal"
+                id="finalizeChat"
+              >
+                <i class="bi bi-x-circle"></i>End Chat
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- setDataModal -->
+      <div
+        class="modal fade"
+        id="setDataModal"
+        tabindex="-1"
+        aria-labelledby="setDataModalLabel"
+        aria-hidden="true"
+        role="dialog"
+      >
+        <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content participant-modal">
+            <div class="modal-header">
+              <h5 class="modal-title fs-5" id="setDataModalLabel">
+                <i class="bi bi-person-badge me-2 text-warning"></i>Participant
+                Data
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body" id="modalBodySetDataModel">
+              <!-- Filled with javascript # Modal keys and values-->
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-warning"
+                onclick="getCustomer()"
+              >
+                Get Customer
+              </button>
+              <button
+                type="button"
+                class="btn btn-dark"
+                data-bs-dismiss="modal"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="chat-card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h2 class="h5 mb-1">Conversation</h2>
+            <small class="text-muted">Real-time history</small>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="list-group" class="list-group mb-2 fs-6"></div>
+      </section>
+
+      <form onsubmit="return false;" class="panel-base action-panel">
+        <div id="form-input" class="message-composer">
+          <div class="composer-field">
+            <i class="bi bi-chat-left-text fs-5 text-warning"></i>
+            <textarea
+              class="form-control composer-input"
+              id="chat-input"
+              autofocus
+              rows="1"
+              placeholder="Type your message..."
+              onkeypress="onChange()"
+            ></textarea>
+          </div>
+          <div class="composer-hint">Press Enter to send</div>
+        </div>
+      </form>
+
+      <!-- clearChatModal -->
+      <div
+        class="modal fade"
+        id="clearChatModal"
+        tabindex="-1"
+        aria-labelledby="clearChatModalLabel"
+        aria-hidden="true"
+        role="dialog"
+      >
+        <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content participant-modal">
+            <div class="modal-header">
+              <h5 class="modal-title fs-5" id="clearChatModalLabel">
+                <i class="bi bi-exclamation-triangle me-2 text-warning"></i
+                >Reset conversation
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <p class="mb-2">Do you want to end the current conversation?</p>
+              <small class="text-muted"
+                >This will clear the chat history and close the session.</small
+              >
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-danger"
+                onclick="closeMessenger()"
+                data-bs-dismiss="modal"
+              >
+                End
+              </button>
+              <button
+                type="button"
+                class="btn btn-dark"
+                data-bs-dismiss="modal"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+<!-- GENESYS CHAT -->
+<script type="text/javascript" charset="utf-8">
+  (function (g, e, n, es, ys) {
+    g["_genesysJs"] = e;
+    g[e] =
+      g[e] ||
+      function () {
+        (g[e].q = g[e].q || []).push(arguments);
+      };
+    g[e].t = 1 * new Date();
+    g[e].c = es;
+    ys = document.createElement("script");
+    ys.async = 1;
+    ys.src = n;
+    ys.charset = "utf-8";
+    document.head.appendChild(ys);
+  })(
+    window,
+    "Genesys",
+    "https://apps.mypurecloud.ie/genesys-bootstrap/genesys.min.js",
+    {
+      environment: "prod-euw1",
+      deploymentId: "__GENESYS_DEPLOYMENT_ID__",
+      debug: false,
+    },
+  );
+</script>
+
+<!-- GENESYS CHAT SUBSCRIBES -->
+<script type="text/javascript">
+  // const customLauncher = document.getElementById('custom-launcher'); // Custom launcher button
+  // let bMessengerOpened = false; // Initial status of Messenger: closed
+  /*
+  const openMessenger = () => {
+    console.log('Opening messenger...');
+    Genesys("subscribe", "MessagingService.started", function ({ data }) {
+      console.log(data)
+      // customLauncher.style.display = 'none';
+      $("#list-group").empty();
+    });
+    Genesys('command', 'MessagingService.startConversation', {},
+      () => {
+        // fulfilled callback
+      },
+      () => {// rejected callback }
+    );
+  };
+  */
+
+  Genesys("subscribe", "Messenger.ready", function ({ data }) {
+    // Published when the Messenger plugin is initialized and ready to accept commands
+    console.log(data);
+  });
+
+  Genesys(
+    "subscribe",
+    "MessagingService.messagesReceived",
+    function ({ data }) {
+      // Published when there is any new message added to the conversation
+      console.log(data);
+      if (data.messages[0].direction == "Outbound") {
+        setChatbotResponse(data.messages[0].text);
+      }
+    },
+  );
+</script>
+
+<!-- GENESYS CHAT COMMANDS -->
+<script type="text/javascript">
+  var msgCount = 0;
+  var conversationEnded = false;
+
+  const updateActionButtons = () => {
+    const setDataButton = document.getElementById("setData");
+    const finalizeButton = document.getElementById("finalizeChat");
+    if (setDataButton) {
+      setDataButton.disabled = msgCount > 0;
+    }
+    if (finalizeButton) {
+      finalizeButton.disabled = false;
+    }
+  };
+
+  // Send message
+  const sendMessage = (msg) => {
+    if (msgCount === 0) {
+      setAttributes();
+      msgCount++;
+    }
+    conversationEnded = false;
+    updateActionButtons();
+
+    Genesys(
+      "command",
+      "MessagingService.sendMessage",
+      {
+        message: msg,
+      },
+      (data) => {
+        data ? console.log(data) : null;
+        console.log("Message sent");
+      },
+      (error) => {
+        error ? console.log(error) : null;
+        console.log("Error sending message");
+      },
+    );
+  };
+
+  // Send message custom attributes
+  const setAttributes = () => {
+    const accessToken = document.querySelectorAll("#pd_accessToken")[0].value;
+    const containerUser =
+      document.querySelectorAll("#pd_containerUser")[0].value;
+    const securityLevel =
+      document.querySelectorAll("#pd_securityLevel")[0].value;
+    const language = document.querySelectorAll("#pd_language")[0].value;
+    const platform = document.querySelectorAll("#pd_platform")[0].value;
+    const bankId = document.querySelectorAll("#pd_bankId")[0].value;
+    Genesys(
+      "command",
+      "Database.set",
+      {
+        messaging: {
+          customAttributes: {
+            pd_accessToken: accessToken,
+            pd_securityLevel: securityLevel,
+            pd_language: language,
+            pd_platform: platform,
+            pd_bankId: bankId,
+            pd_containerUser: containerUser,
+          },
+        },
+      },
+      (data) => {
+        data ? console.log(data) : null;
+        console.log("setAttributes OK");
+      },
+      (error) => {
+        error ? console.log(error) : null;
+        console.log("Error setAttributes");
+      },
+    );
+  };
+
+  // Close chat
+  const closeMessenger = () => {
+    msgCount = 0;
+    conversationEnded = true;
+    updateActionButtons();
+    console.log("Closing messenger...");
+    Genesys("command", "Messenger.close");
+    Genesys(
+      "command",
+      "MessagingService.clearConversation",
+      {},
+      function () {
+        // customLauncher.style.display = 'block';
+        finishConversation();
+      },
+      function () {
+        /*rejected callback*/
+      },
+    );
+  };
+
+  /* const toggleMessenger = () => {
+    bMessengerOpened ? closeMessenger() : openMessenger();
+  };
+  */
+</script>
+
+<!-- CHAT FORM -->
+<script>
+  const sendPrompt = () => {
+    const form = document.getElementById("form-input");
+
+    var question = $("#chat-input").val();
+    let html_data = "";
+    html_data += `
+          <div class="list-group-item list-group-item-action d-flex gap-3 py-3 message-outbound">
+            <div class="d-flex gap-2 w-100 justify-content-between btn-info" style="font-weight: 600; border-radius: 999px 999px 0 999px; padding: 0.6rem 1.4rem; line-height: 1.5; font-size: 15px">
+              ${question}
+            </div>
+          </div>
+          `;
+    $("#chat-input").val("");
+    $("#list-group").append(html_data);
+
+    sendMessage(question);
+
+    html_loading_data = `
+          <div class="d-flex justify-content-center mt-2" id="loading">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+          `;
+
+    $("#list-group").append(html_loading_data);
+    $("html,body").animate({ scrollTop: document.body.scrollHeight }, "fast");
+  };
+
+  const setChatbotResponse = (msg) => {
+    let chatbotResponse = "";
+    chatbotResponse += `
+          <div class="list-group-item list-group-item-action d-flex gap-3 py-3 message-inbound" style="background: transparent; border: none;">
+            <div class="d-flex gap-2 w-100 justify-content-between action-btn" style="font-weight: 600; border-radius: 999px 999px 999px 0; padding: 0.6rem 1.4rem; line-height: 1.5; font-size: 15px; background: rgba(10, 16, 30, 0.75); color: var(--accent); border: 1px solid var(--accent);">
+              ${msg}
+            </div>
+          </div>
+          `;
+    $("#list-group").append(chatbotResponse);
+    ($("#loading").remove(),
+      $("html,body").animate(
+        { scrollTop: document.body.scrollHeight },
+        "fast",
+      ));
+    $("#chat-input").val("");
+    // form.style.visibility = 'visible'
+    document.getElementById("chat-input").focus();
+  };
+
+  const finishConversation = () => {
+    let response = "";
+    response += `
+          <div class="list-group-item list-group-item-action d-flex gap-3 py-3 message-inbound" style="background-color: transparent">
+            <div class="d-flex gap-2 w-100 justify-content-between action-btn" style="font-weight: 600; border-radius: 999px 999px 999px 0; padding: 0.6rem 1.4rem; line-height: 1.5; font-size: 15px;>  
+              Ended
+          </div>
+      `;
+    $("#list-group").append(response);
+    conversationEnded = true;
+    updateActionButtons();
+  };
+
+  // Modal keys and values
+  let participantDatas = {
+    pd_containerUser: "",
+    pd_accessToken: "",
+    pd_securityLevel: "DS",
+    pd_language: "es-ES",
+    pd_platform: "MB",
+    pd_bankId: "DCP",
+  };
+
+  for (var key in participantDatas) {
+    console.log(key);
+    if (key === "pd_securityLevel") {
+      modalBodySetDataModel.innerHTML += `
+        <div class="form-group">
+          <label for="${key}" class="col-form-label">${key}</label>
+          <input type="hidden" name="${key}" id="${key}" value="${participantDatas[key]}">
+          <div class="security-toggle" role="group" aria-label="Security level">
+            <button type="button" class="btn" data-security-level="DS">DS</button>
+            <button type="button" class="btn" data-security-level="ID">ID</button>
+            <button type="button" class="btn" data-security-level="N1">N1</button>
+          </div>
+        </div>
+        `;
+    } else if (key === "pd_language") {
+      modalBodySetDataModel.innerHTML += `
+        <div class="form-group">
+          <label for="${key}" class="col-form-label">${key}</label>
+          <input type="hidden" name="${key}" id="${key}" value="${participantDatas[key]}">
+          <div class="language-dropdown" data-language-dropdown>
+            <button type="button" class="language-trigger" data-language-trigger>
+              <span class="language-value" data-language-value></span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="language-menu" data-language-menu>
+              <button type="button" class="language-option" data-language="es-ES" data-flag="es">
+                <img class="language-flag" src="https://flagcdn.com/24x18/es.png" alt="Spain flag" />
+                es-ES
+              </button>
+              <button type="button" class="language-option" data-language="es-MX" data-flag="mx">
+                <img class="language-flag" src="https://flagcdn.com/24x18/mx.png" alt="Mexico flag" />
+                es-MX
+              </button>
+              <button type="button" class="language-option" data-language="pt-BR" data-flag="br">
+                <img class="language-flag" src="https://flagcdn.com/24x18/br.png" alt="Brazil flag" />
+                pt-BR
+              </button>
+              <button type="button" class="language-option" data-language="de-DE" data-flag="de">
+                <img class="language-flag" src="https://flagcdn.com/24x18/de.png" alt="Germany flag" />
+                de-DE
+              </button>
+              <button type="button" class="language-option" data-language="en-US" data-flag="us">
+                <img class="language-flag" src="https://flagcdn.com/24x18/us.png" alt="United States flag" />
+                en-US
+              </button>
+              <button type="button" class="language-option" data-language="en-UK" data-flag="gb">
+                <img class="language-flag" src="https://flagcdn.com/24x18/gb.png" alt="United Kingdom flag" />
+                en-UK
+              </button>
+            </div>
+          </div>
+        </div>
+        `;
+    } else if (key === "pd_platform") {
+      modalBodySetDataModel.innerHTML += `
+        <div class="form-group">
+          <label for="${key}" class="col-form-label">${key}</label>
+          <input type="hidden" name="${key}" id="${key}" value="${participantDatas[key]}">
+          <div class="security-toggle" role="group" aria-label="Platform">
+            <button type="button" class="btn" data-platform="MB">Mobile</button>
+            <button type="button" class="btn" data-platform="PW">Portal Web</button>
+          </div>
+        </div>
+        `;
+    } else {
+      modalBodySetDataModel.innerHTML += `
+        <div class="form-group">
+          <label for="${key}" class="col-form-label">${key}</label>
+          <input type="text" name="${key}" id="${key}" class="form-control" value="${participantDatas[key]}">
+        </div>
+        `;
+    }
+  }
+
+  const initializeLanguageDropdown = () => {
+    const dropdown = document.querySelector("[data-language-dropdown]");
+    const hiddenInput = document.getElementById("pd_language");
+    const valueSlot = dropdown?.querySelector("[data-language-value]");
+    const trigger = dropdown?.querySelector("[data-language-trigger]");
+    const options = dropdown?.querySelectorAll("[data-language]");
+    if (!dropdown || !hiddenInput || !valueSlot || !trigger || !options) {
+      return;
+    }
+
+    const renderValue = (value) => {
+      const selected = dropdown.querySelector(
+        `[data-language="${value}"]`,
+      );
+      if (!selected) {
+        return;
+      }
+      const flag = selected.querySelector(".language-flag")?.cloneNode(true);
+      valueSlot.innerHTML = "";
+      if (flag) {
+        valueSlot.appendChild(flag);
+      }
+      valueSlot.append(value);
+    };
+
+    renderValue(hiddenInput.value || participantDatas.pd_language);
+
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      dropdown.classList.toggle("open");
+    });
+
+    options.forEach((option) => {
+      option.addEventListener("click", () => {
+        const value = option.dataset.language;
+        hiddenInput.value = value;
+        renderValue(value);
+        dropdown.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!dropdown.contains(event.target)) {
+        dropdown.classList.remove("open");
+      }
+    });
+  };
+
+  const updateSecurityButtons = () => {
+    const accessTokenInput = document.getElementById("pd_accessToken");
+    const securityInput = document.getElementById("pd_securityLevel");
+    const buttons = document.querySelectorAll("[data-security-level]");
+    const accessValue = accessTokenInput ? accessTokenInput.value.trim() : "";
+    const allowAll = accessValue !== "" && accessValue !== "undefined";
+
+    if (!allowAll && securityInput) {
+      securityInput.value = "DS";
+    }
+
+    buttons.forEach((button) => {
+      const value = button.dataset.securityLevel;
+      const isDisabled = !allowAll && value !== "DS";
+      button.disabled = isDisabled;
+      button.classList.toggle("active", securityInput && securityInput.value === value);
+    });
+  };
+
+  const initializeSecurityButtons = () => {
+    const securityInput = document.getElementById("pd_securityLevel");
+    const buttons = document.querySelectorAll("[data-security-level]");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.disabled || !securityInput) {
+          return;
+        }
+        securityInput.value = button.dataset.securityLevel;
+        updateSecurityButtons();
+      });
+    });
+
+    const accessTokenInput = document.getElementById("pd_accessToken");
+    if (accessTokenInput) {
+      accessTokenInput.addEventListener("input", updateSecurityButtons);
+      accessTokenInput.addEventListener("blur", updateSecurityButtons);
+    }
+    updateSecurityButtons();
+  };
+
+  const updatePlatformButtons = () => {
+    const platformInput = document.getElementById("pd_platform");
+    const buttons = document.querySelectorAll("[data-platform]");
+    buttons.forEach((button) => {
+      const value = button.dataset.platform;
+      button.classList.toggle("active", platformInput && platformInput.value === value);
+    });
+  };
+
+  const initializePlatformButtons = () => {
+    const platformInput = document.getElementById("pd_platform");
+    const buttons = document.querySelectorAll("[data-platform]");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!platformInput) {
+          return;
+        }
+        platformInput.value = button.dataset.platform;
+        updatePlatformButtons();
+      });
+    });
+    updatePlatformButtons();
+  };
+
+  function getCustomer() {
+    fetch("http://localhost:3000/password-positions")
+      .then((res) => {
+        return res.json();
+      })
+      .then((json) => {
+        document.getElementById("pd_accessToken").value = json["accessToken"];
+        updateSecurityButtons();
+      })
+      .catch((err) => {
+        console.log(err);
+        document.getElementById("pd_accessToken").value = "ERROR";
+        updateSecurityButtons();
+      });
+  }
+
+  function onChange() {
+    var key = window.event.keyCode;
+    // If the user has pressed enter
+    if (key === 13) {
+      sendPrompt();
+      updateActionButtons();
+    } else {
+      return true;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateActionButtons();
+    initializeSecurityButtons();
+    initializeLanguageDropdown();
+    initializePlatformButtons();
+  });
+</script>
